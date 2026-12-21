@@ -1,207 +1,54 @@
-# LLM-project
+# AI Document Assistant
 
-# Enterprise AI Document Assistant
+A small, local retrieval-augmented generation (RAG) demo. Ask a question about a fictional policy handbook, get a short generated answer, and open the PDF excerpts that the model saw. The bundled PDF contains five original synthetic pages, not employer data.
 
-An AI-powered document assistant that allows users to ask questions about enterprise documents and receive intelligent answers based on the document content.
-
-This project demonstrates a **Retrieval-Augmented Generation (RAG)** architecture using embeddings, a vector database, and a local language model.
-
----
-
-# Project Overview
-
-Many organizations store large amounts of information inside documents such as policies, manuals, and reports. Finding specific information manually can be slow.
-
-This system allows users to:
-
-* Upload enterprise documents
-* Convert documents into searchable embeddings
-* Store them in a vector database
-* Ask natural language questions
-* Retrieve relevant document sections
-* Generate answers using an LLM
-
----
-
-# Architecture
-
-The system follows a **RAG (Retrieval-Augmented Generation) pipeline**.
-
-```
-PDF Documents
-      ↓
-Text Extraction
-      ↓
-Chunking
-      ↓
-Embeddings (Sentence Transformers)
-      ↓
-FAISS Vector Database
-      ↓
-Semantic Retrieval
-      ↓
-LLM (FLAN-T5)
-      ↓
-Answer Generation
-      ↓
-Streamlit Chat Interface
+```text
+PDF text → page-aware chunks → MiniLM embeddings → in-memory FAISS retrieval
+        → FLAN-T5 answer from retrieved excerpts → Streamlit app
 ```
 
----
+## Run from a fresh clone
 
-# Technologies Used
+Use Python 3.11 or 3.12. The first run needs internet to download the two public models from Hugging Face; the app sends no queries to a hosted model, and no API key or GPU is required.
 
-* **Python**
-* **Streamlit** – Web interface
-* **LangChain Community** – Vector store utilities
-* **Sentence Transformers** – Embedding generation
-* **FAISS** – Vector database for semantic search
-* **Transformers (HuggingFace)** – Local language model
-* **PyPDF** – Document loading
-
----
-
-# Features
-
-* Chat-style AI interface
-* Semantic document search
-* Source citation (page numbers)
-* Retrieval-Augmented Generation
-* Runs fully **locally without paid APIs**
-
----
-
-# Project Structure
-
-```
-LLM Project
-│
-├── Data
-│   └── Sample.pdf
-│
-├── vector_db
-│   └── FAISS index files
-│
-├── pipeline.py
-│   # Creates vector embeddings from documents
-│
-├── run_pipeline.py
-│   # Runs the embedding pipeline
-│
-├── app.py
-│   # Streamlit AI assistant
-│
-└── README.md
+```sh
+git clone https://github.com/Yashhchopraa/LLM-project.git
+cd LLM-project
+python -m venv .venv
 ```
 
----
+If your system names the interpreter `python3`, use it in the venv command. Activate the virtual environment:
 
-# Installation
+- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
+- macOS or Linux: `source .venv/bin/activate`
 
-Clone the repository:
+On Linux or Windows, install the CPU-only PyTorch wheel first to avoid downloading GPU dependencies:
 
-```
-git clone https://github.com/your-username/enterprise-ai-document-assistant.git
-cd enterprise-ai-document-assistant
-```
-
-Create a virtual environment:
-
-```
-python -m venv venv
+```sh
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Activate the environment:
+On macOS, skip that command. Then install and start:
 
-Windows:
-
-```
-venv\Scripts\activate
-```
-
-Install dependencies:
-
-```
-pip install -r requirements.txt
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
 ```
 
----
+Open http://localhost:8501 and ask **“How far in advance should I request annual leave?”** The sample's answer is **seven calendar days**, on **page 1**. This is the expected answer from the PDF, not a promise that the model always returns it. Open **Source excerpts supplied to the model** to check the evidence. The app builds the demonstration index in memory and does not load a serialized vector store.
 
-# Running the Project
+## Reproduce the retrieval evaluation
 
-Step 1 — Create the vector database
-
-```
-python run_pipeline.py
-```
-
-This will:
-
-* Read the PDF
-* Split the text
-* Generate embeddings
-* Store them in FAISS
-
----
-
-Step 2 — Start the AI assistant
-
-```
-streamlit run app.py
+```sh
+python run_pipeline.py --query "Where can a visitor pick up a badge?"
+python run_pipeline.py --evaluate
+python -m unittest discover -s tests -v
 ```
 
-Open the URL shown in the terminal (usually `http://localhost:8501`).
+The [10 labeled questions](data/source-page-eval.json) cover five pages. The evaluation reports **Hit@1** and **Hit@3**: whether the expected, one-based PDF page is returned first or among the three retrieved passages. It exits with a nonzero status if any expected page is absent from the requested results. On the bundled fixture, the pinned MiniLM model and FAISS returned **10/10 at both Hit@1 and Hit@3**. This is a small smoke test, not a general benchmark or an answer-accuracy score. The expected answers are available for manual checks in the app.
 
-You can now ask questions about the document.
+`run_pipeline.py` uses the actual MiniLM and FAISS backend. The unit tests use a deterministic encoder fixture, so they need neither model weights nor network access once Python dependencies are installed.
 
----
+## Scope
 
-# Example Questions
-
-* What is the leave policy?
-* What are the responsibilities of employees?
-* What compliance rules are mentioned?
-* What is the company mission statement?
-
----
-
-# Example Output
-
-```
-User: What is the leave policy?
-
-AI:
-Employees may request leave according to company policies and procedures. 
-Leave approvals depend on company guidelines and management authorization.
-
-Sources:
-Page 64
-Page 71
-Page 4
-```
-
----
-
-# Future Improvements
-
-* Upload documents directly in the UI
-* Highlight the exact document section used
-* Support multiple documents
-* Add conversation memory
-* Deploy using Docker or cloud infrastructure
-
----
-
-# Project Topic
-
-This project was developed for:
-
-**Scalable Architectures, LLMs, and Enterprise Data Pipelines**
-
-It demonstrates how modern AI systems combine vector databases and language models to enable intelligent document search.
-
----
-
-# License
-
-This project is for educational purposes.
+This is a single-document prototype, not a production chatbot. It does not support uploads, scanned-PDF OCR, or multi-turn memory. Generated answers may misread or invent details; verify them against the excerpts. Built for educational use.
