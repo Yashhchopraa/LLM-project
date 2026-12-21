@@ -1,0 +1,62 @@
+[
+  {
+    "id": "Q01",
+    "question": "How far in advance should I request annual leave?",
+    "page": 1,
+    "expected_answer": "Seven calendar days."
+  },
+  {
+    "id": "Q02",
+    "question": "By what time should an unplanned sick day be reported?",
+    "page": 1,
+    "expected_answer": "By 9:00 a.m. local time."
+  },
+  {
+    "id": "Q03",
+    "question": "When are travel expense receipts due after a trip?",
+    "page": 2,
+    "expected_answer": "Within 14 calendar days after returning."
+  },
+  {
+    "id": "Q04",
+    "question": "What is the daily meal reimbursement limit on approved business travel?",
+    "page": 2,
+    "expected_answer": "45 credits per day."
+  },
+  {
+    "id": "Q05",
+    "question": "How soon must a lost company laptop be reported to IT?",
+    "page": 3,
+    "expected_answer": "Within one hour."
+  },
+  {
+    "id": "Q06",
+    "question": "Where should I return borrowed equipment?",
+    "page": 3,
+    "expected_answer": "The equipment desk at Building C, room 204."
+  },
+  {
+    "id": "Q07",
+    "question": "Where can a visitor pick up a badge?",
+    "page": 4,
+    "expected_answer": "North Lobby reception desk."
+  },
+  {
+    "id": "Q08",
+    "question": "When does the staff parking garage close on weekdays?",
+    "page": 4,
+    "expected_answer": "10:00 p.m. local time."
+  },
+  {
+    "id": "Q09",
+    "question": "How long do new hires have to complete safety orientation?",
+    "page": 5,
+    "expected_answer": "Ten working days."
+  },
+  {
+    "id": "Q10",
+    "question": "What is the annual professional development allowance?",
+    "page": 5,
+    "expected_answer": "300 credits per employee."
+  }
+]

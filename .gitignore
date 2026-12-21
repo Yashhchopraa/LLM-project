@@ -1,0 +1,6 @@
+.venv/
+.pip-cache/
+.hf-cache/
+__pycache__/
+*.py[cod]
+vector_db/
